@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEXA</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(circle at 50% 45%,#07303a,#01080c 70%);color:#8ff6ff;font:13px Consolas,monospace;min-height:100vh;padding:16px}
+header{display:flex;justify-content:space-between;border-bottom:1px solid #17606c;padding-bottom:10px;font-size:18px;letter-spacing:4px}
+main{display:grid;grid-template-columns:240px 1fr 240px;gap:16px;margin-top:16px}
+.p{border:1px solid #17606c;border-left:4px solid #28e0f0;background:#03161cbb;padding:12px;margin-bottom:12px}
+h2{font-size:12px;letter-spacing:3px;margin-bottom:10px;color:#fff}
+canvas{width:100%;display:block}
+#core{height:min(40vh,420px)}
+.g{display:flex;justify-content:space-around;text-align:center}
+.r{--v:50;width:90px;height:90px;border-radius:50%;background:conic-gradient(#28e0f0 calc(var(--v)*1%),#0d3a44 0);display:grid;place-items:center;margin-bottom:6px}
+.r b{width:70px;height:70px;border-radius:50%;background:#03161c;display:grid;place-items:center;font-size:16px}
+button{width:100%;background:#06222a;color:#8ff6ff;border:1px solid #28e0f0;padding:9px;margin-bottom:8px;font:inherit;cursor:pointer}
+button:hover{background:#28e0f0;color:#01080c}
+#time{font-size:34px;color:#fff}
+#log{height:110px;overflow:hidden;line-height:1.7}
+@media(max-width:850px){main{grid-template-columns:1fr}#core{height:360px}}
+#chat{height:260px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.u,.n{padding:8px 12px;border-radius:10px;max-width:85%;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.u{align-self:flex-end;background:#0f4a55;color:#fff}.n{align-self:flex-start;border:1px solid #17606c}
+#ask{display:flex;gap:8px}#q{flex:1;min-width:0;background:#06222a;color:#fff;border:1px solid #28e0f0;padding:9px;font:inherit}
+#ask button{width:90px;margin:0}#clear{margin:8px 0 0}
+button.on{background:#28e0f0;color:#01080c}
+</style></head><body>
+<header><span>N E X A</span><span id="status">SYSTEM ONLINE</span></header>
+<main>
+<section>
+<div class="p"><h2>TIME</h2><div id="time"></div><div id="date"></div></div>
+<div class="p"><h2>CORE LOAD (DEMO)</h2><div class="g"><div><div class="r" id="a"><b></b></div>CPU</div><div><div class="r" id="m"><b></b></div>RAM</div></div></div>
+<div class="p"><h2>SIGNAL (DEMO)</h2><canvas id="wave" height="90" width="210"></canvas></div>
+</section>
+<section><canvas id="core"></canvas>
+<div class="p"><h2>CHAT WITH NEXA</h2><div id="chat" aria-live="polite"></div><form id="ask"><input id="q" placeholder="Type and press Enter" autocomplete="off"><button>SEND</button></form><button id="clear">CLEAR CHAT</button></div></section>
+<section>
+<div class="p"><h2>VOICE</h2><select id="lang" aria-label="Language" style="width:100%;margin-bottom:8px;background:#06222a;color:#8ff6ff;border:1px solid #28e0f0;padding:8px;font:inherit"><option value="en-IN">English</option><option value="ta-IN">Tamil</option><option value="hi-IN">Hindi</option><option value="ml-IN">Malayalam</option><option value="te-IN">Telugu</option><option value="kn-IN">Kannada</option></select><button id="call">CALL NEXA</button><button id="mic">TALK TO NEXA</button></div>
+<div class="p"><h2>AI BRAINS</h2><button id="keys">SET API KEYS</button></div>
+<div class="p"><h2>MODES</h2><button>Study</button><button>Work</button><button>Message</button><button>Music</button></div>
+<div class="p"><h2>QUICK OPEN</h2><button data-u="https://www.youtube.com">YouTube</button><button data-u="https://www.google.com">Google</button><button data-u="https://claude.ai">Claude</button><button data-u="https://chatgpt.com">ChatGPT</button><button data-u="https://web.whatsapp.com">WhatsApp</button></div>
+<div class="p"><h2>ACTIVITY LOG</h2><div id="log"></div></div>
+</section>
+</main>
+<script>
+
+const $=i=>document.getElementById(i);
+const c=$('core'),x=c.getContext('2d');
+let W,H,speed=1,t=0;
+function size(){const d=devicePixelRatio||1;W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',size);size();
+const P=[];for(let i=0;i<600;i++){const y=1-2*(i+.5)/600,r=Math.sqrt(1-y*y),a=i*2.39996;P.push([Math.cos(a)*r,y,Math.sin(a)*r])}
+function arc(r,from,len,w,col){x.beginPath();x.arc(0,0,r,from,from+len);x.lineWidth=w;x.strokeStyle=col;x.stroke()}
+function draw(){
+t+=.008*speed;x.clearRect(0,0,W,H);
+const R=Math.min(W,H)/2-8;
+x.save();x.translate(W/2,H/2);
+for(let i=0;i<90;i++){const a=i/90*6.283+t*.2;x.beginPath();x.moveTo(Math.cos(a)*R,Math.sin(a)*R);const k=i%5?.96:.92;x.lineTo(Math.cos(a)*R*k,Math.sin(a)*R*k);x.lineWidth=1;x.strokeStyle='#28e0f077';x.stroke()}
+for(let i=0;i<3;i++)arc(R*.85,t+i*2.094,1.4,10,'#28e0f0');
+for(let i=0;i<6;i++)arc(R*.74,-t*1.6+i*1.047,.7,3,'#8ff6ff');
+arc(R*.66,0,6.283,1,'#17606c');
+arc(R*.58,t*2.3,4.2,6,'#1795a8');
+arc(R*.5,-t*3,1.2,2,'#ffb347');
+const s=R*.4*(1+.05*Math.sin(t*7));
+for(const [X,Y,Z] of P){const u=X*Math.cos(t)-Z*Math.sin(t),z=X*Math.sin(t)+Z*Math.cos(t);x.fillStyle='rgba(143,246,255,'+(.15+.4*(z+1))+')';x.fillRect(u*s,Y*s,2,2)}
+x.fillStyle='#fff';x.textAlign='center';x.font=Math.round(R*.11)+'px Consolas,monospace';x.fillText('NEXA',0,R*.04);
+x.restore();
+const v=$('wave'),y=v.getContext('2d');y.clearRect(0,0,210,90);y.beginPath();
+for(let i=0;i<=210;i+=3){const h=45+Math.sin(i*.08+t*9)*18*Math.sin(i*.021+t*2);i?y.lineTo(i,h):y.moveTo(i,h)}
+y.strokeStyle='#28e0f0';y.stroke();
+requestAnimationFrame(draw)}
+function log(m){const d=document.createElement('div');d.textContent='> '+m;$('log').prepend(d)}
+function tick(){const n=new Date();$('time').textContent=n.toLocaleTimeString('en-IN',{hour12:false});$('date').textContent=n.toDateString();checkReminders()}
+function load(){for(const id of ['a','m']){const v=Math.round(30+Math.random()*50);$(id).style.setProperty('--v',v);$(id).firstChild.textContent=v+'%'}}
+const mem={};
+function get(k,d){try{const v=localStorage.getItem(k);if(v!==null)return v}catch(e){}return k in mem?mem[k]:d}
+function set(k,v){mem[k]=v;try{localStorage.setItem(k,v)}catch(e){}}
+function list(k){try{return JSON.parse(get(k,'[]'))}catch(e){return []}}
+const SITES={youtube:'https://www.youtube.com',google:'https://www.google.com',claude:'https://claude.ai',chatgpt:'https://chatgpt.com',whatsapp:'https://web.whatsapp.com'};
+let contacts={};try{contacts=JSON.parse(get('nexa_contacts','{}'))}catch(e){}
+let chatLog=list('nexa_chat'),notes=list('nexa_notes'),reminders=list('nexa_reminders'),mode='',busy=false,inCall=false,rec=null;
+function bubble(who,text){const d=document.createElement('div');d.className=who;d.textContent=text;$('chat').append(d);$('chat').scrollTop=1e9;return d}
+function remember(who,text){chatLog.push([who,text]);chatLog.splice(0,chatLog.length-60);set('nexa_chat',JSON.stringify(chatLog))}
+let utter=null,watch=null;
+const MALE=/\b(ravi|prabhat|david|mark|george|ryan|guy|madhur|hemant|valluvar|mohan|midhun|gagan|male)\b/i;
+function maleVoice(lang){const all=speechSynthesis.getVoices?speechSynthesis.getVoices():[];const same=all.filter(v=>v.lang.slice(0,2)===lang.slice(0,2));return same.find(v=>MALE.test(v.name)&&v.lang===lang)||same.find(v=>MALE.test(v.name))||same[0]||null}
+function say(m){clearInterval(watch);speechSynthesis.cancel();const u=utter=new SpeechSynthesisUtterance(m);const lang=/[\u0B80-\u0BFF]/.test(m)?'ta-IN':/[\u0900-\u097F]/.test(m)?'hi-IN':/[\u0D00-\u0D7F]/.test(m)?'ml-IN':/[\u0C00-\u0C7F]/.test(m)?'te-IN':/[\u0C80-\u0CFF]/.test(m)?'kn-IN':'en-IN';u.lang=lang;const v=maleVoice(lang);if(v){u.voice=v;u.lang=v.lang}u.pitch=v&&MALE.test(v.name)?1:.7;const t0=Date.now();let over=false;
+const done=()=>{if(over||u!==utter)return;over=true;clearInterval(watch);speed=1;if(inCall)setTimeout(hear,300)};
+u.onstart=()=>speed=4;u.onend=done;u.onerror=done;speechSynthesis.speak(u);
+watch=setInterval(()=>{const t=Date.now()-t0;if((t>2000&&!speechSynthesis.speaking)||t>5000+m.length*120){if(speechSynthesis.speaking)speechSynthesis.cancel();done()}},500)}
+function answer(text,spoken){bubble('n',text);remember('n',text);say(spoken||text.slice(0,400))}
+function openSite(url,name){const w=window.open(url,'_blank');answer(w?'Opening '+name:'The pop up was blocked. Please allow pop ups from the address bar.')}
+const SYS=()=>'You are NEXA, a close friend and assistant. Talk casually and warmly, plain text only, no emojis. Speak English by default. If the user writes or speaks in another language, reply in that same language; for Tanglish use English letters. '+($('lang').value==='en-IN'?'':'The user chose '+$('lang').selectedOptions[0].text+', so reply in that language and its script. ')+' You are an AI, so say so if asked. '+(inCall?'This is a voice call, so keep it to one to three short sentences. ':'Keep it short unless the user asks for detail. ')+(mode==='Study'?'Act as a patient study tutor with simple examples.':mode==='Work'?'Help with work in a clear, practical way.':'');
+async function post(url,head,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',...head},body:JSON.stringify(body),signal:AbortSignal.timeout(30000)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+const chat=(url,model)=>async(key,q)=>{const d=await post(url,{Authorization:'Bearer '+key},{model,messages:[{role:'system',content:SYS()},{role:'user',content:q}]});return d.choices[0].message.content};
+const BRAINS=[
+['Gemini',async(key,q)=>{const d=await post('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent',{'x-goog-api-key':key},{systemInstruction:{parts:[{text:SYS()}]},contents:[{parts:[{text:q}]}]});return d.candidates[0].content.parts.map(a=>a.text||'').join('')}],
+['Groq',chat('https://api.groq.com/openai/v1/chat/completions','openai/gpt-oss-120b')],
+['OpenRouter',chat('https://openrouter.ai/api/v1/chat/completions','openrouter/free')],
+['Mistral',chat('https://api.mistral.ai/v1/chat/completions','mistral-small-latest')]];
+const getKey=n=>get('nexa_'+n,'');
+async function think(q){
+const past=chatLog.slice(-13,-1).map(([w,t])=>(w==='u'?'User: ':'NEXA: ')+t.replace(/\+?\d[\d -]{8,}\d/g,'[number]'));
+const full=past.length?'Earlier chat:\n'+past.join('\n')+'\n\nUser now says: '+q:q;
+const wait=bubble('n','Thinking...');speed=4;
+for(const [n,f] of BRAINS){const k=getKey(n);if(!k)continue;
+try{const a=await f(k,full);if(!a)throw new Error('empty reply');wait.remove();speed=1;log('Answered by '+n);answer(a.replace(/\*\*|^#+ /gm,''));return}
+catch(e){log(n+' failed: '+e.message)}}
+wait.remove();speed=1;
+if(inCall)endCall();
+answer(BRAINS.some(b=>getKey(b[0]))?'No AI brain answered. Check the activity log, your key and internet.':'No API key yet. Click SET API KEYS and add one.')}
+async function weather(city){
+try{const g=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(city))).json();
+if(!g.results){answer('I could not find that place: '+city);return}
+const c=g.results[0];
+const w=await (await fetch('https://api.open-meteo.com/v1/forecast?latitude='+c.latitude+'&longitude='+c.longitude+'&current=temperature_2m,relative_humidity_2m')).json();
+answer(c.name+': '+w.current.temperature_2m+' degree Celsius, humidity '+w.current.relative_humidity_2m+' percent. (Open-Meteo)')}
+catch(e){log('Weather failed: '+e.message);answer('I could not get the weather. Check your internet.')}}
+function checkReminders(){const now=Date.now(),due=reminders.filter(r=>r.at<=now);if(!due.length)return;reminders=reminders.filter(r=>r.at>now);set('nexa_reminders',JSON.stringify(reminders));due.forEach(r=>answer('Reminder: '+r.text))}
+async function route(q){
+const l=q.toLowerCase().replace(/[.?!]+$/,'');let m;
+if(m=l.match(/^remind me in (\d+) (second|minute|hour)s? to (.+)/)){const ms={second:1e3,minute:6e4,hour:36e5}[m[2]];reminders.push({at:Date.now()+m[1]*ms,text:m[3]});set('nexa_reminders',JSON.stringify(reminders));answer('Okay, I will remind you in '+m[1]+' '+m[2]+': '+m[3])}
+else if(m=q.match(/^(?:take a )?note[: ]+(.+)/i)){notes.push(m[1]);set('nexa_notes',JSON.stringify(notes));answer('Note saved.')}
+else if(/^(show|read)( my)? notes$/.test(l))answer(notes.length?notes.map((n,i)=>(i+1)+'. '+n).join('\n'):'No notes yet.')
+else if(/^(clear|delete)( my)? notes$/.test(l)){notes=[];set('nexa_notes','[]');answer('All notes deleted.')}
+else if(m=l.match(/^(?:what is the )?weather (?:in |at )?([a-z .]+)$/))await weather(m[1].trim())
+else if(m=q.replace(/[.?!]+$/,'').match(/^save contact (.+?) (\+?[\d -]{10,})$/i)){let num=m[2].replace(/\D/g,'');if(num.length===10)num='91'+num;contacts[m[1].toLowerCase()]=num;set('nexa_contacts',JSON.stringify(contacts));answer('Saved contact '+m[1])}
+else if(/^(show|list)( my)? contacts$/.test(l))answer(Object.keys(contacts).join(', ')||'No contacts saved yet.')
+else if(m=q.match(/^(?:please )?(?:send (?:a )?(?:whatsapp )?message to|send (?:a )?whatsapp to|message|whatsapp) (?!(?:open|po|poo)\b)(.+)/i)){const rest=m[1],low=rest.toLowerCase();
+const name=Object.keys(contacts).sort((a,b)=>b.length-a.length).find(n=>low===n||low.startsWith(n+' '));
+if(!name){answer('I do not have that contact. Type: save contact NAME NUMBER');return}
+const text=rest.slice(name.length).replace(/^\s*(saying |that )?/i,'').trim();
+openSite('https://web.whatsapp.com/send?phone='+contacts[name]+(text?'&text='+encodeURIComponent(text):''),'WhatsApp chat with '+name+(text?'. Check the message and press send':''))}
+else if(m=l.match(/^play (.+)/))openSite('https://www.youtube.com/results?search_query='+encodeURIComponent(m[1]),'YouTube search')
+else if(m=l.match(/^(?:please |can you )?(?:open|go to) (youtube|google|claude|chat ?gpt|whatsapp)(?: please)?$/)||l.match(/^(youtube|google|claude|chat ?gpt|whatsapp)(?:-?ku)? (?:open pannu|open|po|poo)$/)){const n=m[1].replace(' ','');openSite(SITES[n],n)}
+else if(/^(what.s the time|what is the time|time|time enna)( now)?$/.test(l))answer('The time is '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}))
+else if(/^(what.s the date|what is the date|date|date enna)( today)?$/.test(l))answer('Today is '+new Date().toDateString())
+else await think(q)}
+async function send(q){if(busy)return false;busy=true;if(inCall&&rec){rec.onend=null;rec.abort()}bubble('u',q);remember('u',q);try{await route(q)}finally{busy=false}return true}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function listen(done){if(rec){rec.onend=null;rec.abort()}let heard='';rec=new SR();rec.lang=$('lang').value;
+rec.onstart=()=>{$('status').textContent='LISTENING';log('Listening...')};
+rec.onresult=e=>heard=e.results[0][0].transcript;
+rec.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;log('Mic error: '+e.error);if(inCall)endCall()};
+rec.onend=()=>{$('status').textContent=inCall?'ON CALL':'SYSTEM ONLINE';done(heard)};
+rec.start()}
+function hear(){if(!inCall||busy)return;listen(h=>{if(!inCall)return;if(!h){setTimeout(hear,300);return}
+if(/\b(bye|end call|cut the call)\b/i.test(h)){endCall();bubble('u',h);remember('u',h);answer('Bye, talk to you later')}else send(h)})}
+function endCall(){inCall=false;if(rec){rec.onend=null;rec.abort()}speechSynthesis.cancel();speed=1;$('call').textContent='CALL NEXA';$('status').textContent='SYSTEM ONLINE';log('Call ended')}
+$('call').onclick=()=>{if(inCall){endCall();return}if(!SR){answer('Voice input is not available in this browser. Please use Chrome.');return}inCall=true;$('call').textContent='END CALL';$('status').textContent='ON CALL';log('Call started');answer('Hey! I am NEXA. What is up?')};
+$('mic').onclick=()=>{if(inCall)return;if(!SR){answer('Voice input is not available in this browser. Please use Chrome.');return}speechSynthesis.cancel();listen(h=>{if(h)send(h)})};
+$('ask').onsubmit=async e=>{e.preventDefault();const q=$('q').value.trim();if(!q||busy)return;$('q').value='';await send(q)};
+$('clear').onclick=()=>{chatLog=[];set('nexa_chat','[]');$('chat').textContent='';speechSynthesis.cancel()};
+$('keys').onclick=()=>{for(const [n] of BRAINS){const k=prompt(n+' API key (leave empty to keep current)');if(k&&k.trim())set('nexa_'+n,k.trim())}log('Keys ready: '+(BRAINS.filter(b=>getKey(b[0])).map(b=>b[0]).join(', ')||'none'))};
+document.querySelectorAll('button[data-u]').forEach(b=>b.onclick=()=>{window.open(b.dataset.u,'_blank');log('Opening '+b.textContent)});
+const modes=[...document.querySelectorAll('button')].filter(b=>['Study','Work','Message','Music'].includes(b.textContent));
+modes.forEach(b=>b.onclick=()=>{const n=b.textContent;
+if(n==='Message'){$('q').value='message ';$('q').focus();return}
+if(n==='Music'){$('q').value='play ';$('q').focus();return}
+mode=mode===n?'':n;modes.forEach(x=>x.classList.toggle('on',x.textContent===mode));log(mode?mode+' mode on':'Normal mode')});
+chatLog.forEach(([w,t])=>bubble(w,t));
+if(!chatLog.length)bubble('n','Hi! Try: weather in Chennai | note buy pen | show notes | remind me in 5 minutes to drink water | play lofi songs | save contact amma 9876543210 | message amma hello | open claude. Ask me anything else.');
+tick();load();setInterval(tick,1000);setInterval(load,2000);log('NEXA started');draw();
+</script></body></html>
